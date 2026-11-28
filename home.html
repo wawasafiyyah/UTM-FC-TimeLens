@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FC TimeLens</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="myApp" v-cloak>
+
+<nav class="sb" :class="{open: sidebar}">
+  <div class="sb-head">
+    <span class="sb-x" @click="sidebar=false">&times;</span>
+    <div class="eyebrow" style="color:#f0cfd9">{{ roleLabel }}</div>
+    <div class="sb-name">{{ user.full_name }}</div>
+  </div>
+  <a :class="{on: view=='home'}" @click="go('home')">Home</a>
+  <a :class="{on: view=='profile'}" @click="go('profile')">My Profile</a>
+  <a :class="{on: view=='courses'}" @click="go('courses')">Courses</a>
+  <a :class="{on: view=='timetable'}" @click="go('timetable')" v-if="user.role!='admin'">Timetable</a>
+  <a @click="logout()">Logout</a>
+</nav>
+<div class="sb-backdrop" v-if="sidebar" @click="sidebar=false"></div>
+<div class="shell">
+
+<header class="hdr">
+  <button class="burger" @click="sidebar=true" aria-label="Menu">&#9776;</button>
+  <div class="brand">UTM FC<small>{{ roleLabel }}</small></div>
+  <div class="uname">{{ user.full_name }}</div><div class="avatar">{{ initials }}</div>
+</header>
+
+<div v-if="loading" class="loading">Loading your data...</div>
+<div v-else-if="error" class="errbox"><b>Could not load data.</b><br>{{ error }}<br><br>
+  <button class="btn-main" @click="load()">Retry</button></div>
+
+<main v-else>
+  <div class="hero"><div class="hero-in">
+    <div class="eyebrow">{{ today }}</div>
+    <h2 v-if="view=='home'">{{ greeting }}, {{ firstName }}.</h2>
+    <h2 v-else-if="view=='profile'">My Profile</h2>
+    <h2 v-else-if="view=='courses'">Courses</h2>
+    <h2 v-else>Timetable</h2>
+    <p>{{ cur.sesi }} / Semester {{ cur.semester }}<span v-if="isCurrent"> &middot; current</span></p>
+    <select v-model.number="curIdx" @change="load()" aria-label="Semester" v-if="view!='profile'">
+      <option v-for="(s,i) in sems" :value="i">{{ s.sesi }} - Semester {{ s.semester }}{{ (s.sesi + '|' + s.semester) === currentKey ? ' (current)' : '' }}</option>
+    </select>
+  </div></div>
+
+  <div class="body">
+    <!-- HOME -->
+    <template v-if="view=='home'">
+      <div class="grid" v-if="user.role!='admin'">
+        <div class="tile hl"><div class="eyebrow">Courses</div><div class="num">{{ courseCount }}</div><small>This semester</small></div>
+        <div class="tile"><div class="eyebrow">Sections</div><div class="num">{{ sectionCount }}</div><small>{{ user.role=='lecturer' ? 'Teaching' : 'Registered' }}</small></div>
+        <div class="tile"><div class="eyebrow">Classes today</div><div class="num">{{ todayClasses.length }}</div><small>{{ DAYS[todayNo] }}</small></div>
+        <div class="tile"><div class="eyebrow">Weekly hours</div><div class="num">{{ weeklyHours }}h</div><small>Contact time</small></div>
+      </div>
+      <div class="grid" v-else>
+        <div class="tile hl"><div class="eyebrow">Subjects</div><div class="num">{{ subjects.length }}</div><small>Active this semester</small></div>
+        <div class="tile"><div class="eyebrow">Sections</div><div class="num">{{ sum('bil_seksyen') }}</div><small>All subjects</small></div>
+        <div class="tile"><div class="eyebrow">Lecturers</div><div class="num">{{ sum('bil_pensyarah') }}</div><small>Assignments</small></div>
+        <div class="tile"><div class="eyebrow">Students</div><div class="num">{{ sum('bil_pelajar') }}</div><small>Registrations</small></div>
+      </div>
+      <div class="cols">
+      <div class="panel" v-if="user.role!='admin'">
+        <div class="eyebrow">Today</div><h3>Today's classes</h3>
+        <div v-if="!todayClasses.length" class="empty">No classes today{{ schedule.length ? '' : ' (no timetable data in this semester - try another semester)' }}.</div>
+        <div class="cls" v-for="c in todayClasses"><b>{{ c.kod }} &middot; SEC {{ c.seksyen }}</b>{{ nameOf(c.kod) }}<br><span>{{ c.time }} &middot; {{ c.room }}</span></div>
+      </div>
+      <div class="panel">
+        <div class="eyebrow">Analytics</div>
+        <h3>{{ user.role=='admin' ? 'Students per subject (top 10)' : 'Class hours by day' }}</h3>
+        <div class="chart" ref="chart"></div>
+      </div>
+      </div>
+    </template>
+
+    <!-- PROFILE -->
+    <div class="panel profile" v-if="view=='profile'">
+      <div class="eyebrow">Name</div><p>{{ user.full_name }}</p>
+      <div class="eyebrow">{{ user.role=='student' ? 'Matric No.' : 'Login' }}</div><p>{{ user.login_name }}</p>
+      <div class="eyebrow">Description</div><p>{{ user.description }}</p>
+    </div>
+
+    <!-- COURSES -->
+    <div class="panel list" v-if="view=='courses'">
+      <div v-if="!subjects.length" class="empty">No courses found for this semester. Try an older semester from the dropdown.</div>
+      <div class="cls" v-for="s in subjects">
+        <b>{{ s.kod_subjek }}<span v-if="s.seksyen"> &middot; SEC {{ s.seksyen }}</span></b>{{ s.nama_subjek }}
+        <span v-if="user.role=='admin'"><br>{{ s.bil_seksyen }} sections &middot; {{ s.bil_pelajar }} students</span>
+      </div>
+    </div>
+
+    <!-- TIMETABLE -->
+    <div v-if="view=='timetable'" class="days">
+      <div v-if="!schedule.length" class="panel empty">No timetable slots for this semester. Try another semester from the dropdown.</div>
+      <div class="panel" v-for="d in scheduleByDay" :key="d.hari">
+        <h3>{{ d.day }}</h3>
+        <div class="cls" v-for="c in d.items"><b>{{ c.kod }} &middot; SEC {{ c.seksyen }}</b>{{ nameOf(c.kod) }}<br><span>{{ c.time }} &middot; {{ c.room }}</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="ft">&copy; Faculty of Computing, UTM</footer>
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script src="app.js"></script>
+<script>
+  const vueApp = Vue.createApp({
+    data() {
+      return { user: getUser() || {}, sidebar: false, view: 'home', loading: true, error: '',
+               sems: [], curIdx: 0, currentKey: '', allRows: [], subjects: [], schedule: [], DAYS };
+    },
+    computed: {
+      isCurrent() { return this.cur.sesi + '|' + this.cur.semester === this.currentKey; },
+      cur() { return this.sems[this.curIdx] || { sesi: '', semester: '' }; },
+      roleLabel() { return { student: 'STUDENT', lecturer: 'LECTURER', admin: 'ADMINISTRATOR' }[this.user.role] || ''; },
+      firstName() { const w = String(this.user.full_name || '').replace(/^(DR\.?|PROF\.?|ENCIK|PUAN)\s+/i, '').split(/\s+/); const skip = /^(MD|MOHD|MOHAMMAD|MUHAMMAD|MUHD|NUR|NURUL|SITI)\.?$/i; return (w.length > 1 && skip.test(w[0]) ? w[1] : w[0]); },
+      initials() { return String(this.user.full_name || '').replace(/^(DR\.?|PROF\.?|ENCIK|PUAN)\s+/i, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2); },
+      greeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; },
+      today() { return new Date().toDateString(); },
+      todayNo() { return new Date().getDay() + 1; },                    // 1 = Sunday (TSMS "hari")
+      courseCount() { return new Set(this.subjects.map(s => s.kod_subjek)).size; },
+      sectionCount() { return this.sections.length; },
+      sections() { const m = {}; this.subjects.forEach(s => m[s.kod_subjek + '|' + s.seksyen] = s); return Object.values(m); },
+      todayClasses() { return this.schedule.filter(c => c.hari === this.todayNo); },
+      weeklyHours() { return this.schedule.reduce((a, c) => a + (c.end - c.start), 0); },
+      scheduleByDay() {
+        const g = {}; this.schedule.forEach(c => (g[c.hari] = g[c.hari] || { hari: c.hari, day: c.day, items: [] }).items.push(c));
+        return Object.values(g);
+      }
+    },
+    methods: {
+      go(v) { this.view = v; this.sidebar = false; this.$nextTick(this.drawChart); },
+      logout() { clearSession(); location.href = 'login.html'; },
+      nameOf(kod) { const s = this.subjects.find(x => x.kod_subjek === kod); return s ? s.nama_subjek : ''; },
+      sum(k) { return this.subjects.reduce((a, s) => a + (Number(s[k]) || 0), 0); },
+      inSem(r) { return (!r.sesi || r.sesi == this.cur.sesi) && (!r.semester || r.semester == this.cur.semester); },
+      async load() {
+        this.loading = true; this.error = '';
+        try {
+          if (!this.sems.length) {
+            // entity=sesisemester -> newest first, so [0] is the CURRENT session-semester
+            const list = await ttms({ entity: 'sesisemester' });
+            if (!list.length) throw new Error('No session-semester data returned by TSMS.');
+            this.currentKey = list[0].sesi + '|' + list[0].semester;
+            if (this.user.role === 'admin') this.sems = list;
+            else {
+              // one call returns the user's subjects for ALL semesters -> only list semesters that have data
+              this.allRows = await ttms(this.user.role === 'student'
+                ? { entity: 'pelajar_subjek', no_matrik: this.user.login_name }
+                : { entity: 'pensyarah_subjek', no_pekerja: this.user.login_name });
+              const have = new Set(this.allRows.map(r => r.sesi + '|' + r.semester));
+              this.sems = list.filter(s => have.has(s.sesi + '|' + s.semester));
+              if (!this.sems.length && this.allRows.length) this.sems = list;   // fields unknown: fall back to all
+              if (!this.sems.length) throw new Error('No registered/assigned subjects were found for this account in any semester.');
+            }
+          }
+          const u = this.user, p = { sesi: this.cur.sesi, semester: this.cur.semester };
+          if (u.role === 'admin') this.subjects = await ttms({ entity: 'subjek', ...p });
+          else this.subjects = this.allRows.filter(this.inSem);
+          if (u.role !== 'admin') {
+            const secs = this.sections;
+            const res = await Promise.all(secs.map(s =>
+              ttms({ entity: 'jadual_subjek', ...p, kod_subjek: s.kod_subjek, seksyen: s.seksyen }).catch(() => [])));
+            this.schedule = buildSchedule(res.flat());
+          } else this.schedule = [];
+        } catch (e) { this.error = e.message; }
+        this.loading = false;
+        this.$nextTick(this.drawChart);
+      },
+      drawChart() {
+        const el = this.$refs.chart;
+        if (this.view !== 'home' || !el) return;
+        if (this.user.role === 'admin') {
+          const top = [...this.subjects].sort((a, b) => Number(b.bil_pelajar) - Number(a.bil_pelajar)).slice(0, 10);
+          drawColumnChart(el, ['Subject', 'Students'], top.map(s => [s.kod_subjek, Number(s.bil_pelajar) || 0]));
+        } else {
+          const hrs = {}; this.schedule.forEach(c => hrs[c.hari] = (hrs[c.hari] || 0) + (c.end - c.start));
+          drawColumnChart(el, ['Day', 'Hours'], [2, 3, 4, 5, 6].map(d => [DAYS[d].slice(0, 3), hrs[d] || 0]));
+        }
+      }
+    },
+    mounted() {
+      if (!this.user || !this.user.session_id) { location.href = 'login.html'; return; }   // not logged in / session lost
+      this.load();
+      window.addEventListener('resize', () => { clearTimeout(this._rt); this._rt = setTimeout(this.drawChart, 200); });   // redraw chart to the new width
+    }
+  });
+  vueApp.mount('#myApp');
+</script>
+</body>
+</html>

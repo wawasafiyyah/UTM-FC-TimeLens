@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FC TimeLens - Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="myApp" v-cloak class="login-page">
+<div class="login-wrap">
+  <div class="brand-block">
+    <div class="crest">UTM</div>
+    <strong>UTM</strong><small>UNIVERSITI TEKNOLOGI MALAYSIA</small>
+    <div class="faculty">Faculty of Computing</div>
+    <div class="portal">ACADEMIC TIMETABLE PORTAL</div>
+  </div>
+  <form class="login-card" @submit.prevent="login()">
+    <div class="eyebrow">FC Academic Portal</div>
+    <h2>Welcome to FC TimeLens</h2>
+    <label>Staff No. / Matric No.</label>
+    <input type="text" v-model="username" autocomplete="username" autocapitalize="none" required>
+    <label>Password</label>
+    <input :type="show ? 'text' : 'password'" v-model="password" autocomplete="current-password" required>
+    <label style="text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;color:#2a2230"><input type="checkbox" v-model="show"> Show password</label>
+    <button class="btn-main" type="submit" :disabled="busy">{{ busy ? 'Signing in...' : 'Sign In' }}</button>
+    <div class="error" role="alert">{{ error }}</div>
+  </form>
+  <div class="foot">&copy; Faculty of Computing, UTM</div>
+</div>
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script src="app.js"></script>
+<script>
+  const vueApp = Vue.createApp({
+    data() { return { username: '', password: '', show: false, busy: false, error: '' }; },
+    methods: {
+      async login() {
+        this.error = ''; this.busy = true;
+        try {
+          // entity=authentication&login=...&password=...  -> [ {session_id, login_name, description, full_name} ]
+          const json = await ttms({ entity: 'authentication', login: this.username.trim(), password: this.password }, false);
+          const u = Array.isArray(json) ? json[0] : null;
+          if (!u || !u.session_id) throw new Error('Incorrect username/password!');
+          u.role = roleOf(u);                                   // from "description" - no role picker
+          sessionStorage.setItem('userSession', JSON.stringify(u));
+          location.href = 'home.html';
+        } catch (e) { this.error = e.message; this.busy = false; }
+      }
+    },
+    mounted() { if (getUser()) location.href = 'home.html'; }   // already logged in
+  });
+  vueApp.mount('#myApp');
+</script>
+</body>
+</html>
