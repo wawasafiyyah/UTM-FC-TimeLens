@@ -102,3 +102,325 @@ footer.ft{text-align:center;font-size:11px;color:var(--muted);padding:12px}
   .login-card{grid-column:2;grid-row:1;align-self:center;justify-self:center;width:min(420px,88%)}
   .foot{grid-column:2;grid-row:2;padding:16px}
 }
+
+
+/* ==================================================
+   TIMETABLE PAGE
+================================================== */
+
+.tm-container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 24px 18px 50px;
+}
+
+.tm-heading {
+  margin-bottom: 20px;
+}
+
+.tm-heading h2 {
+  font-size: 28px;
+  margin: 7px 0;
+}
+
+.tm-heading p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* CONTROLS */
+
+.tm-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.tm-toggle {
+  display: flex;
+  background: #eee9ed;
+  padding: 4px;
+  border-radius: 30px;
+}
+
+.tm-toggle button,
+.tm-nav button,
+.tm-day {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.tm-toggle button {
+  padding: 9px 18px;
+  border-radius: 25px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tm-toggle button.active {
+  background: white;
+  color: var(--m);
+  font-weight: 700;
+}
+
+.tm-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tm-nav button {
+  background: white;
+  color: var(--m);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 17px;
+}
+
+.tm-week {
+  background: white;
+  border-radius: 25px;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--m);
+}
+
+/* LECTURER NOTICE */
+
+.tm-notice {
+  background: #fbedef;
+  border: 1px solid #f1dce2;
+  padding: 15px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.tm-notice b {
+  color: var(--m);
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* DAY SELECTOR */
+
+.tm-days {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.tm-day {
+  background: white;
+  border-radius: 15px;
+  padding: 13px 5px;
+  color: var(--muted);
+  box-shadow: 0 3px 10px rgba(60,10,30,.05);
+}
+
+.tm-day small {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.tm-day strong {
+  font-family: Georgia, serif;
+  font-size: 19px;
+  color: #2a2230;
+}
+
+.tm-day.active {
+  background: var(--m);
+  color: white;
+}
+
+.tm-day.active strong {
+  color: white;
+}
+
+/* CLASS CARDS */
+
+.tm-panel {
+  background: white;
+  padding: 18px;
+  border-radius: 17px;
+  box-shadow: 0 4px 14px rgba(60,10,30,.06);
+  margin-bottom: 18px;
+}
+
+.tm-panel h3 {
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+
+.tm-subtitle {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 16px;
+}
+
+.tm-class {
+  background: #f7eaf0;
+  border-left: 4px solid #9d3455;
+  padding: 14px;
+  border-radius: 11px;
+  margin-bottom: 11px;
+}
+
+.tm-class:nth-child(2n) {
+  background: #eaf4f4;
+  border-left-color: #428d83;
+}
+
+.tm-class:nth-child(3n) {
+  background: #fff4e2;
+  border-left-color: #d8a62e;
+}
+
+.tm-class.clash {
+  border: 2px solid #c83d45;
+  border-left: 5px solid #c83d45;
+}
+
+.tm-course {
+  color: var(--m);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: .06em;
+}
+
+.tm-section {
+  background: white;
+  border-radius: 15px;
+  padding: 3px 8px;
+  font-size: 10px;
+  margin-left: 5px;
+  color: #625767;
+}
+
+.tm-class h4 {
+  font-size: 14px;
+  margin: 9px 0;
+}
+
+.tm-info {
+  color: #766e79;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.tm-info span {
+  margin-right: 12px;
+}
+
+.tm-empty {
+  padding: 25px;
+  text-align: center;
+  color: var(--muted);
+  background: white;
+  border-radius: 15px;
+  font-size: 13px;
+}
+
+/* WEEKLY VIEW */
+
+.tm-weekly {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tm-weekday {
+  background: white;
+  border-radius: 15px;
+  padding: 15px;
+  min-width: 0;
+}
+
+.tm-weekday h3 {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+
+.tm-date {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 13px;
+}
+
+.tm-weekday .tm-class {
+  padding: 12px 10px;
+}
+
+/* CLASH DETECTION */
+
+.tm-clash {
+  background: #fff0f0;
+  border: 1px solid #f0caca;
+  border-radius: 15px;
+  padding: 16px;
+  margin-top: 18px;
+}
+
+.tm-clash h3 {
+  color: #b32635;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.tm-clash p {
+  font-size: 12px;
+  margin: 6px 0;
+}
+
+.tm-clash small {
+  color: #8c6262;
+}
+
+/* LOADING */
+
+.tm-loading {
+  text-align: center;
+  padding: 50px 15px;
+  color: var(--muted);
+}
+
+/* TABLET & MOBILE */
+
+@media(max-width:600px) {
+
+  .tm-weekly {
+    grid-template-columns: 1fr;
+  }
+
+  .tm-days {
+    gap: 5px;
+  }
+
+  .tm-day {
+    padding: 11px 2px;
+  }
+
+  .tm-day strong {
+    font-size: 16px;
+  }
+
+  .tm-controls {
+    gap: 8px;
+  }
+
+  .tm-heading h2 {
+    font-size: 25px;
+  }
+
+}

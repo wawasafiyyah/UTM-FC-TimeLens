@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FC TimeLens - Timetable</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body id="timetableApp" v-cloak>
+
+<!-- SIDEBAR -->
+<nav class="sb" :class="{open: sidebar}">
+  <div class="sb-head">
+    <span class="sb-x" @click="sidebar=false">&times;</span>
+    <div class="eyebrow" style="color:#f0cfd9">{{ roleLabel }}</div>
+    <div class="sb-name">{{ user.full_name }}</div>
+  </div>
+
+  <a href="home.html">Home</a>
+  <a href="home.html">My Profile</a>
+  <a href="home.html">Courses</a>
+  <a class="on">Timetable</a>
+  <a @click="logout()">Logout</a>
+</nav>
+
+<div class="sb-backdrop" v-if="sidebar" @click="sidebar=false"></div>
+
+<div class="shell">
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <button class="burger" @click="sidebar=true">&#9776;</button>
+
+    <div class="brand">
+      UTM FC
+      <small>{{ roleLabel }}</small>
+    </div>
+
+    <div class="uname">{{ user.full_name }}</div>
+    <div class="avatar">{{ initials }}</div>
+  </header>
+
+  <!-- LOADING -->
+  <div v-if="loading" class="tm-loading">
+    Loading your timetable...
+  </div>
+
+  <!-- ERROR -->
+  <div v-else-if="error" class="errbox">
+    <b>Could not load timetable.</b>
+    <br>{{ error }}
+    <br><br>
+    <button class="btn-main" @click="load()">Retry</button>
+  </div>
+
+  <main v-else>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-in">
+
+        <div class="eyebrow">
+          {{ cur.sesi }} - Semester {{ cur.semester }}
+        </div>
+
+        <h2>
+          {{ user.role === 'lecturer' ? 'Teaching timetable' : 'My timetable' }}
+        </h2>
+
+        <p>View your scheduled classes</p>
+
+        <select v-model.number="curIdx" @change="loadSchedule()">
+          <option v-for="(s,i) in sems" :value="i">
+            {{ s.sesi }} - Semester {{ s.semester }}
+          </option>
+        </select>
+
+      </div>
+    </div>
+
+    <!-- TIMETABLE CONTENT -->
+    <section class="tm-container">
+
+      <!-- PAGE HEADING -->
+      <div class="tm-heading">
+        <div class="eyebrow">Academic Schedule</div>
+
+        <h2>
+          {{ user.role === 'lecturer' ? 'Teaching timetable' : 'My timetable' }}
+        </h2>
+
+        <p>Manage and view your weekly class schedule.</p>
+      </div>
+
+      <!-- DAILY / WEEKLY CONTROLS -->
+      <div class="tm-controls">
+
+        <div class="tm-toggle">
+
+          <button
+            :class="{active: mode === 'daily'}"
+            @click="mode='daily'">
+            Daily
+          </button>
+
+          <button
+            :class="{active: mode === 'weekly'}"
+            @click="mode='weekly'">
+            Weekly
+          </button>
+
+        </div>
+
+        <div class="tm-nav">
+
+          <button @click="weekOffset--">&lsaquo;</button>
+
+          <div class="tm-week">
+            {{ formatDate(weekStart) }} – {{ formatDate(weekEnd) }}
+          </div>
+
+          <button @click="weekOffset++">&rsaquo;</button>
+
+        </div>
+
+      </div>
+
+      <!-- LECTURER READ ONLY NOTICE -->
+      <div class="tm-notice" v-if="user.role === 'lecturer'">
+
+        <b>◉ Read-only timetable access</b>
+
+        You can view your daily and weekly teaching schedule.
+        Creating, editing and deleting timetable records are
+        not available for lecturer accounts.
+
+      </div>
+
+      <!-- DAY SELECTOR -->
+      <div class="tm-days" v-if="mode === 'daily'">
+
+        <button
+          class="tm-day"
+          v-for="d in days"
+          :key="d.no"
+          :class="{active: selectedDay === d.no}"
+          @click="selectedDay=d.no">
+
+          <small>{{ d.name.slice(0,3).toUpperCase() }}</small>
+          <strong>{{ formatDayDate(d.no) }}</strong>
+
+        </button>
+
+      </div>
+
+      <!-- DAILY VIEW -->
+      <div v-if="mode === 'daily'" class="tm-panel">
+
+        <h3>{{ dayName(selectedDay) }}</h3>
+
+        <div class="tm-subtitle">
+          {{ dailyClasses.length }} scheduled classes
+        </div>
+
+        <div v-if="!dailyClasses.length" class="tm-empty">
+          No classes scheduled for this day.
+        </div>
+
+        <div
+          class="tm-class"
+          v-for="(c,i) in dailyClasses"
+          :key="i"
+          :class="{clash: isClash(c)}">
+
+          <div>
+            <span class="tm-course">{{ c.kod }}</span>
+            <span class="tm-section">SEC {{ c.seksyen }}</span>
+            <span v-if="isClash(c)"> ⚠️</span>
+          </div>
+
+          <h4>{{ nameOf(c.kod) || c.kod }}</h4>
+
+          <div class="tm-info">
+            <span>◷ {{ c.time }}</span>
+            <span>⌖ {{ c.room || 'Room not specified' }}</span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- WEEKLY VIEW -->
+      <div v-if="mode === 'weekly'" class="tm-weekly">
+
+        <div
+          class="tm-weekday"
+          v-for="d in days"
+          :key="d.no">
+
+          <h3>{{ d.name }}</h3>
+
+          <div class="tm-date">
+            {{ formatDate(dateForDay(d.no)) }}
+          </div>
+
+          <div
+            v-if="classesForDay(d.no).length === 0"
+            class="tm-subtitle">
+            No classes
+          </div>
+
+          <div
+            class="tm-class"
+            v-for="(c,i) in classesForDay(d.no)"
+            :key="i"
+            :class="{clash: isClash(c)}">
+
+            <div>
+              <span class="tm-course">{{ c.kod }}</span>
+              <span class="tm-section">SEC {{ c.seksyen }}</span>
+            </div>
+
+            <h4>{{ nameOf(c.kod) || c.kod }}</h4>
+
+            <div class="tm-info">
+              <div>◷ {{ c.time }}</div>
+              <div>⌖ {{ c.room || 'Room not specified' }}</div>
+            </div>
+
+            <small v-if="isClash(c)" style="color:#b32635">
+              ⚠ Clash detected
+            </small>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- CLASH DETECTION -->
+      <div class="tm-clash">
+
+        <h3>⚠ CLASH DETECTION</h3>
+
+        <div v-if="!clashes.length">
+          <p>No timetable clashes detected.</p>
+          <small>Your scheduled classes do not overlap.</small>
+        </div>
+
+        <div v-else>
+          <p v-for="(cl,i) in clashes" :key="i">
+
+            <b>{{ dayName(cl.a.hari) }}:</b>
+            {{ cl.a.kod }} and {{ cl.b.kod }}
+
+            <br>
+
+            <small>
+              {{ cl.a.time }} / {{ cl.b.time }}
+            </small>
+
+          </p>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="ft">
+    &copy; Faculty of Computing, UTM
+  </footer>
+
+</div>
+
+<!-- VUE -->
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+<!-- SHARED JAVASCRIPT -->
+<script src="app.js"></script>
+
+</body>
+</html>

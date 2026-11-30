@@ -17,7 +17,7 @@
   <a :class="{on: view=='home'}" @click="go('home')">Home</a>
   <a :class="{on: view=='profile'}" @click="go('profile')">My Profile</a>
   <a :class="{on: view=='courses'}" @click="go('courses')">Courses</a>
-  <a :class="{on: view=='timetable'}" @click="go('timetable')" v-if="user.role!='admin'">Timetable</a>
+  <a href="./timetable.html":class="{on: view=='timetable'}" v-if="user.role!='admin'">Timetable</a>
   <a @click="logout()">Logout</a>
 </nav>
 <div class="sb-backdrop" v-if="sidebar" @click="sidebar=false"></div>

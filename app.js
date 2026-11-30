@@ -77,3 +77,338 @@ async function drawColumnChart(el, head, rows) {
     new google.visualization.ColumnChart(el).draw(t, { colors: ["#7b1e3a"], legend: "none", chartArea: { width: "85%", height: "70%" }, vAxis: { minValue: 0 } });
   } catch (e) { el.innerHTML = '<div class="empty">' + e.message + "</div>"; }
 }
+
+
+/* ==================================================
+   TIMETABLE PAGE - VUE APPLICATION
+================================================== */
+
+// Only run this application on timetable.html
+const timetableRoot = document.getElementById('timetableApp');
+
+if (timetableRoot && window.Vue) {
+
+  const timetableApp = Vue.createApp({
+
+    data() {
+      return {
+        user: getUser() || {},
+        sidebar: false,
+        loading: true,
+        error: '',
+
+        sems: [],
+        curIdx: 0,
+        allRows: [],
+        subjects: [],
+        schedule: [],
+
+        mode: 'daily',
+        selectedDay: new Date().getDay() + 1,
+        weekOffset: 0,
+
+        days: [
+          {no:2, name:'Monday'},
+          {no:3, name:'Tuesday'},
+          {no:4, name:'Wednesday'},
+          {no:5, name:'Thursday'},
+          {no:6, name:'Friday'}
+        ]
+      };
+    },
+
+    computed: {
+
+      roleLabel() {
+        return {
+          student: 'STUDENT',
+          lecturer: 'LECTURER'
+        }[this.user.role] || '';
+      },
+
+      initials() {
+        return String(this.user.full_name || '')
+          .split(/\s+/)
+          .map(w => w[0])
+          .join('')
+          .slice(0,2);
+      },
+
+      cur() {
+        return this.sems[this.curIdx] || {
+          sesi:'',
+          semester:''
+        };
+      },
+
+      dailyClasses() {
+        return this.schedule.filter(c =>
+          c.hari === this.selectedDay
+        );
+      },
+
+      clashes() {
+
+        const result = [];
+
+        for (let i = 0; i < this.schedule.length; i++) {
+
+          for (let j = i + 1; j < this.schedule.length; j++) {
+
+            const a = this.schedule[i];
+            const b = this.schedule[j];
+
+            if (
+              a.hari === b.hari &&
+              a.start < b.end &&
+              b.start < a.end
+            ) {
+              result.push({a,b});
+            }
+
+          }
+
+        }
+
+        return result;
+      },
+
+      weekStart() {
+
+        const d = new Date();
+        const day = d.getDay();
+
+        d.setDate(
+          d.getDate() - ((day + 6) % 7) +
+          (this.weekOffset * 7)
+        );
+
+        d.setHours(0,0,0,0);
+
+        return d;
+      },
+
+      weekEnd() {
+
+        const d = new Date(this.weekStart);
+
+        d.setDate(d.getDate() + 4);
+
+        return d;
+      }
+
+    },
+
+    methods: {
+
+      logout() {
+        clearSession();
+        location.href = 'login.html';
+      },
+
+      dayName(no) {
+        return DAYS[no] || '';
+      },
+
+      nameOf(kod) {
+
+        const s = this.subjects.find(x =>
+          x.kod_subjek === kod
+        );
+
+        return s ? s.nama_subjek : '';
+      },
+
+      formatDate(date) {
+
+        return date.toLocaleDateString('en-GB', {
+          day:'numeric',
+          month:'short'
+        });
+
+      },
+
+      dateForDay(no) {
+
+        const d = new Date(this.weekStart);
+
+        d.setDate(d.getDate() + no - 2);
+
+        return d;
+      },
+
+      formatDayDate(no) {
+        return this.dateForDay(no).getDate();
+      },
+
+      classesForDay(no) {
+
+        return this.schedule.filter(c =>
+          c.hari === no
+        );
+
+      },
+
+      isClash(c) {
+
+        return this.clashes.some(cl =>
+          cl.a === c || cl.b === c
+        );
+
+      },
+
+      inSem(r) {
+
+        return (!r.sesi || r.sesi == this.cur.sesi) &&
+               (!r.semester || r.semester == this.cur.semester);
+
+      },
+
+      async loadSchedule() {
+
+        this.loading = true;
+        this.error = '';
+
+        try {
+
+          const p = {
+            sesi: this.cur.sesi,
+            semester: this.cur.semester
+          };
+
+          // Filter subjects for selected semester
+          this.subjects = this.allRows.filter(r => this.inSem(r));
+
+          const sections = {};
+
+          this.subjects.forEach(s => {
+
+            sections[s.kod_subjek + '|' + s.seksyen] = s;
+
+          });
+
+          const secs = Object.values(sections);
+
+          const res = await Promise.all(
+
+            secs.map(s =>
+
+              ttms({
+                entity:'jadual_subjek',
+                ...p,
+                kod_subjek:s.kod_subjek,
+                seksyen:s.seksyen
+              }).catch(() => [])
+
+            )
+
+          );
+
+          this.schedule = buildSchedule(res.flat());
+
+        } catch(e) {
+
+          this.error = e.message;
+
+        }
+
+        this.loading = false;
+
+      },
+
+      async load() {
+
+        this.loading = true;
+        this.error = '';
+
+        try {
+
+          if (!this.user || !this.user.session_id) {
+            location.href = 'login.html';
+            return;
+          }
+
+          // Get available semesters
+          const list = await ttms({
+            entity:'sesisemester'
+          });
+
+          if (!list.length) {
+            throw new Error('No semester data found.');
+          }
+
+          // Get student's or lecturer's subjects
+          const rows = await ttms(
+
+            this.user.role === 'student'
+
+              ? {
+                  entity:'pelajar_subjek',
+                  no_matrik:this.user.login_name
+                }
+
+              : {
+                  entity:'pensyarah_subjek',
+                  no_pekerja:this.user.login_name
+                }
+
+          );
+
+          this.allRows = rows;
+
+          const have = new Set(
+            rows.map(r => r.sesi + '|' + r.semester)
+          );
+
+          this.sems = list.filter(s =>
+            have.has(s.sesi + '|' + s.semester)
+          );
+
+          if (!this.sems.length && rows.length) {
+            this.sems = list;
+          }
+
+          if (!this.sems.length) {
+            throw new Error(
+              'No registered or assigned subjects found.'
+            );
+          }
+
+          await this.loadSchedule();
+
+        } catch(e) {
+
+          this.error = e.message;
+          this.loading = false;
+
+        }
+
+      }
+
+    },
+
+    mounted() {
+
+      if (!this.user || !this.user.session_id) {
+        location.href = 'login.html';
+        return;
+      }
+
+      if (this.user.role === 'admin') {
+        location.href = 'home.html';
+        return;
+      }
+
+      if (this.selectedDay > 6 || this.selectedDay < 2) {
+        this.selectedDay = 2;
+      }
+
+      this.load();
+
+    }
+
+  });
+
+  timetableApp.mount('#timetableApp');
+
+}
