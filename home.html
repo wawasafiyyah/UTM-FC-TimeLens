@@ -24,9 +24,17 @@
 <div class="shell">
 
 <header class="hdr">
-  <button class="burger" @click="sidebar=true" aria-label="Menu">&#9776;</button>
-  <div class="brand">UTM FC<small>{{ roleLabel }}</small></div>
-  <div class="uname">{{ user.full_name }}</div><div class="avatar">{{ initials }}</div>
+  <button class="burger" @click="sidebar=true" aria-label="Menu">
+    &#9776;
+  </button>
+
+  <div class="brand">
+    UTM FC
+    <small>{{ roleLabel }}</small>
+  </div>
+
+  <div class="uname">{{ user.full_name }}</div>
+  <div class="avatar">{{ initials }}</div>
 </header>
 
 <div v-if="loading" class="loading">Loading your data...</div>
