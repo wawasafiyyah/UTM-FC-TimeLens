@@ -1,0 +1,462 @@
+[
+   {
+      "seksyen":"1",
+      "nama_subjek":"Projek II Kejuruteraan Perisian",
+      "sesi":"2020/2021",
+      "kod_subjek":"SCSJ4134",
+      "status":"UM",
+      "kod_kursus":"SCSJ",
+      "semester":2,
+      "tahun_kursus":3
+   },
+   {
+      "nama_subjek":"Pembinaan Perisian",
+      "seksyen":"1",
+      "sesi":"2020/2021",
+      "kod_subjek":"SCSJ4383",
+      "status":"-",
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":3
+   },
+   {
+      "sesi":"2020/2021",
+      "nama_subjek":"Kejuruteraan Perisian Masa Nyata",
+      "seksyen":"3",
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":3,
+      "kod_subjek":"SCSJ4423",
+      "status":"-"
+   },
+   {
+      "tahun_kursus":3,
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "kod_subjek":"SECI1113",
+      "status":"-",
+      "sesi":"2020/2021",
+      "seksyen":"4",
+      "nama_subjek":"Computational Mathematics"
+   },
+   {
+      "nama_subjek":"Probability & Statistical Data Analysis",
+      "seksyen":"5",
+      "sesi":"2020/2021",
+      "status":"-",
+      "kod_subjek":"SECI2143",
+      "kod_kursus":"SCSJ",
+      "semester":2,
+      "tahun_kursus":3
+   },
+   {
+      "kod_kursus":"SCSJ",
+      "semester":2,
+      "tahun_kursus":3,
+      "kod_subjek":"SCSJ3623",
+      "status":"-",
+      "sesi":"2020/2021",
+      "nama_subjek":"Mobile Application Programming",
+      "seksyen":"5"
+   },
+   {
+      "semester":1,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":3,
+      "status":"UM",
+      "kod_subjek":"SCSJ3104",
+      "sesi":"2020/2021",
+      "nama_subjek":"Pembangunan Aplikasi",
+      "seksyen":"4"
+   },
+   {
+      "seksyen":"4",
+      "nama_subjek":"Rekabentuk & Senibina Perisian",
+      "sesi":"2020/2021",
+      "kod_subjek":"SCSJ3323",
+      "status":"UM",
+      "tahun_kursus":3,
+      "semester":1,
+      "kod_kursus":"SCSJ"
+   },
+   {
+      "seksyen":"1",
+      "nama_subjek":"Projek II Kejuruteraan Perisian",
+      "sesi":"2020/2021",
+      "kod_subjek":"SCSJ4134",
+      "status":"-",
+      "semester":1,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":3
+   },
+   {
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":3,
+      "kod_subjek":"UHAK1032",
+      "status":"-",
+      "sesi":"2019/2020",
+      "seksyen":"18",
+      "nama_subjek":"Introduction to  Entrepreneurship"
+   },
+   {
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":3,
+      "kod_subjek":"SCSJ3032",
+      "status":"-",
+      "sesi":"2019/2020",
+      "nama_subjek":"Projek I Kejuruteraan Perisian",
+      "seksyen":"1"
+   },
+   {
+      "status":"-",
+      "kod_subjek":"SCSJ4483",
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":3,
+      "nama_subjek":"Teknologi Web",
+      "seksyen":"2",
+      "sesi":"2019/2020"
+   },
+   {
+      "status":"-",
+      "kod_subjek":"SCSJ3563",
+      "tahun_kursus":3,
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "nama_subjek":"Pengkomputeran Pintar",
+      "seksyen":"4",
+      "sesi":"2019/2020"
+   },
+   {
+      "status":"-",
+      "kod_subjek":"SCSJ3343",
+      "tahun_kursus":3,
+      "kod_kursus":"SCSJ",
+      "semester":2,
+      "nama_subjek":"Jaminan Kualiti Perisian",
+      "seksyen":"1",
+      "sesi":"2019/2020"
+   },
+   {
+      "kod_kursus":"SCSJ",
+      "semester":2,
+      "tahun_kursus":3,
+      "kod_subjek":"SCSD3761",
+      "status":"-",
+      "sesi":"2019/2020",
+      "seksyen":"18",
+      "nama_subjek":"Technopreneurship Seminar"
+   },
+   {
+      "seksyen":"3",
+      "nama_subjek":"English for Profesional Purposes",
+      "sesi":"2019/2020",
+      "status":"-",
+      "kod_subjek":"ULAB3162",
+      "kod_kursus":"SCSJ",
+      "semester":1,
+      "tahun_kursus":2
+   },
+   {
+      "nama_subjek":"Kepintaran Buatan",
+      "seksyen":"2",
+      "sesi":"2019/2020",
+      "kod_subjek":"SCSJ3553",
+      "status":"-",
+      "tahun_kursus":2,
+      "kod_kursus":"SCSJ",
+      "semester":1
+   },
+   {
+      "semester":1,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":2,
+      "status":"-",
+      "kod_subjek":"SCSJ3303",
+      "sesi":"2019/2020",
+      "nama_subjek":"Pengaturcaraan Internet",
+      "seksyen":"4"
+   },
+   {
+      "nama_subjek":"Rekabentuk & Senibina Perisian",
+      "seksyen":"1",
+      "sesi":"2019/2020",
+      "status":"-",
+      "kod_subjek":"SCSJ3323",
+      "tahun_kursus":2,
+      "semester":1,
+      "kod_kursus":"SCSJ"
+   },
+   {
+      "seksyen":"1",
+      "nama_subjek":"Teori Sains Komputer",
+      "sesi":"2019/2020",
+      "status":"-",
+      "kod_subjek":"SCSJ3203",
+      "semester":1,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":2
+   },
+   {
+      "kod_kursus":"SCSJ",
+      "semester":1,
+      "tahun_kursus":2,
+      "status":"-",
+      "kod_subjek":"SCSJ3104",
+      "sesi":"2019/2020",
+      "seksyen":"2",
+      "nama_subjek":"Pembangunan Aplikasi"
+   },
+   {
+      "sesi":"2018/2019",
+      "nama_subjek":"Pengaturcaraan Berorientasikan Objek",
+      "seksyen":"5",
+      "kod_kursus":"SCSJ",
+      "semester":2,
+      "tahun_kursus":2,
+      "kod_subjek":"SCSJ2154",
+      "status":"-"
+   },
+   {
+      "kod_subjek":"SCSJ2203",
+      "status":"-",
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":2,
+      "seksyen":"3",
+      "nama_subjek":"Kejuruteraan Perisian",
+      "sesi":"2018/2019"
+   },
+   {
+      "status":"-",
+      "kod_subjek":"SCSJ2253",
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":2,
+      "nama_subjek":"Pemodelan Perisian & Kejuruteraan Keperluan ",
+      "seksyen":"2",
+      "sesi":"2018/2019"
+   },
+   {
+      "sesi":"2018/2019",
+      "nama_subjek":"Sistem Pengoperasian",
+      "seksyen":"2",
+      "tahun_kursus":2,
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "kod_subjek":"SCSR2043",
+      "status":"-"
+   },
+   {
+      "sesi":"2018/2019",
+      "nama_subjek":"Pengaturcaraan Web",
+      "seksyen":"4",
+      "tahun_kursus":2,
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "kod_subjek":"SCSV1223",
+      "status":"-"
+   },
+   {
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":2,
+      "status":"-",
+      "kod_subjek":"ULAB2122",
+      "sesi":"2018/2019",
+      "nama_subjek":"Advanced Academic English Skills",
+      "seksyen":"13"
+   },
+   {
+      "nama_subjek":"Advanced Academic English Skills",
+      "seksyen":"65",
+      "sesi":"2018/2019",
+      "kod_subjek":"ULAB2122",
+      "status":"-",
+      "semester":1,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":2
+   },
+   {
+      "sesi":"2018/2019",
+      "seksyen":"3",
+      "nama_subjek":"Komunikasi Rangkaian",
+      "tahun_kursus":2,
+      "semester":1,
+      "kod_kursus":"SCSJ",
+      "kod_subjek":"SCSR1213",
+      "status":"-"
+   },
+   {
+      "nama_subjek":"Struktur Data & Algoritma",
+      "seksyen":"3",
+      "sesi":"2018/2019",
+      "kod_subjek":"SCSJ2013",
+      "status":"-",
+      "tahun_kursus":2,
+      "kod_kursus":"SCSJ",
+      "semester":1
+   },
+   {
+      "seksyen":"2",
+      "nama_subjek":"Pangkalan Data",
+      "sesi":"2018/2019",
+      "status":"-",
+      "kod_subjek":"SCSD2523",
+      "tahun_kursus":2,
+      "kod_kursus":"SCSJ",
+      "semester":1
+   },
+   {
+      "kod_subjek":"SCSD2613",
+      "status":"-",
+      "kod_kursus":"SCSJ",
+      "semester":1,
+      "tahun_kursus":2,
+      "nama_subjek":"Analisis dan Rekabentuk Sistem",
+      "seksyen":"3",
+      "sesi":"2018/2019"
+   },
+   {
+      "kod_kursus":"SCSJ",
+      "semester":2,
+      "tahun_kursus":1,
+      "status":"-",
+      "kod_subjek":"SCSJ1023",
+      "sesi":"2017/2018",
+      "nama_subjek":"Teknik Pengaturcaraan II",
+      "seksyen":"8"
+   },
+   {
+      "nama_subjek":"Kebarangkalian & Analisis Data Statistik",
+      "seksyen":"3",
+      "sesi":"2017/2018",
+      "kod_subjek":"SCSI2143",
+      "status":"-",
+      "tahun_kursus":1,
+      "semester":2,
+      "kod_kursus":"SCSJ"
+   },
+   {
+      "sesi":"2017/2018",
+      "seksyen":"3",
+      "nama_subjek":"Matematik Komputan",
+      "tahun_kursus":1,
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "status":"-",
+      "kod_subjek":"SCSI1113"
+   },
+   {
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":1,
+      "status":"-",
+      "kod_subjek":"SCSR2033",
+      "sesi":"2017/2018",
+      "nama_subjek":"Organisasi & Senibina Komputer",
+      "seksyen":"7"
+   },
+   {
+      "kod_subjek":"SCSI1013",
+      "status":"UG",
+      "kod_kursus":"SCSJ",
+      "semester":1,
+      "tahun_kursus":1,
+      "nama_subjek":"Struktur Diskrit",
+      "seksyen":"4",
+      "sesi":"2017/2018"
+   },
+   {
+      "sesi":"2017/2018",
+      "seksyen":"95",
+      "nama_subjek":"Ketamadunan Islam & Ketamadunan Asia",
+      "kod_kursus":"SCSJ",
+      "semester":1,
+      "tahun_kursus":1,
+      "status":"-",
+      "kod_subjek":"UICI1012"
+   },
+   {
+      "tahun_kursus":1,
+      "semester":1,
+      "kod_kursus":"SCSJ",
+      "kod_subjek":"SCSV2113",
+      "status":"-",
+      "sesi":"2017/2018",
+      "nama_subjek":"Interaksi Manusia Komputer",
+      "seksyen":"2"
+   },
+   {
+      "status":"-",
+      "kod_subjek":"SCSR1013",
+      "semester":1,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":1,
+      "nama_subjek":"Logik Digital",
+      "seksyen":"7",
+      "sesi":"2017/2018"
+   },
+   {
+      "kod_subjek":"SCSJ1013",
+      "status":"UG",
+      "tahun_kursus":1,
+      "semester":1,
+      "kod_kursus":"SCSJ",
+      "seksyen":"7",
+      "nama_subjek":"Teknik Pengaturcaraan I",
+      "sesi":"2017/2018"
+   },
+   {
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":1,
+      "status":"-",
+      "kod_subjek":"ULAB1122",
+      "sesi":"2016/2017",
+      "nama_subjek":"Academic English Skills",
+      "seksyen":"28"
+   },
+   {
+      "status":"-",
+      "kod_subjek":"SCSI1013",
+      "tahun_kursus":1,
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "seksyen":"1",
+      "nama_subjek":"Struktur Diskrit",
+      "sesi":"2016/2017"
+   },
+   {
+      "seksyen":"1",
+      "nama_subjek":"Teknik Pengaturcaraan I",
+      "sesi":"2016/2017",
+      "kod_subjek":"SCSJ1013",
+      "status":"-",
+      "tahun_kursus":1,
+      "semester":2,
+      "kod_kursus":"SCSJ"
+   },
+   {
+      "sesi":"2016/2017",
+      "nama_subjek":"Logik Digital",
+      "seksyen":"1",
+      "semester":2,
+      "kod_kursus":"SCSJ",
+      "tahun_kursus":1,
+      "kod_subjek":"SCSR1013",
+      "status":"-"
+   },
+   {
+      "kod_kursus":"SCSJ",
+      "semester":2,
+      "tahun_kursus":1,
+      "status":"-",
+      "kod_subjek":"SCSD1513",
+      "sesi":"2016/2017",
+      "nama_subjek":"Teknologi & Sistem Maklumat",
+      "seksyen":"2"
+   }
+]
