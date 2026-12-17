@@ -17,6 +17,6 @@ http.createServer((req, res) => {
   if (!file.startsWith(__dirname)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" }); res.end(data);
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-store" }); res.end(data);
   });
 }).listen(PORT, () => console.log("FC TimeLens running at http://localhost:" + PORT));
