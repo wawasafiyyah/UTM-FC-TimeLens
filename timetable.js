@@ -1,24 +1,39 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FC TimeLens - Timetable</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div id="app" v-cloak>
-<app-layout active="timetable">
-  <div class="hero"><div class="hero-in">
-    <h2>Timetable</h2>
-    <p>{{ cur.sesi }} / Semester {{ cur.semester }}<span v-if="isCurrent"> &middot; current</span></p>
-    <sem-picker :sems="sems" :idx="curIdx" @pick="pick"></sem-picker>
-  </div></div>
-  <div v-if="loading" class="loading">Loading your data...</div>
-  <div v-else-if="error" class="errbox"><b>Could not load data.</b><br>{{ error }}<br><br>
-    <button class="btn-main" @click="load()">Retry</button></div>
-  <div v-else class="body">
+// Course list on top, daily / weekly timetable and clash detection below
+export default {
+  inheritAttrs: false,
+  props: ['user', 'subjects', 'schedule'],
+  emits: ['go'],
+  data() {
+    const today = new Date().getDay() + 1;
+    return { mode: 'daily', weekOffset: 0, selectedDay: today >= 2 && today <= 6 ? today : 2,
+             days: [2,3,4,5,6].map(no => ({ no, name: DAYS[no] })) };
+  },
+  computed: {
+      dailyClasses() { return this.schedule.filter(c => c.hari === this.selectedDay); },
+      clashes() {
+        const out = [], list = this.schedule;
+        list.forEach((a, i) => list.slice(i + 1).forEach(b => { if (a.hari === b.hari && a.start < b.end && b.start < a.end) out.push({ a, b }); }));
+        return out;
+      },
+      weekStart() {
+        const d = new Date();
+        d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + this.weekOffset * 7);
+        d.setHours(0, 0, 0, 0);
+        return d;
+      },
+      weekEnd() { const d = new Date(this.weekStart); d.setDate(d.getDate() + 4); return d; },
+  },
+  methods: {
+    nameOf(kod) { const s = this.subjects.find(x => x.kod_subjek === kod); return s ? s.nama_subjek : ''; },
+      dayName(no) { return DAYS[no] || ''; },
+      formatDate(d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); },
+      dateForDay(no) { const d = new Date(this.weekStart); d.setDate(d.getDate() + no - 2); return d; },
+      formatDayDate(no) { return this.dateForDay(no).getDate(); },
+      classesForDay(no) { return this.schedule.filter(c => c.hari === no); },
+      isClash(c) { return this.clashes.some(x => x.a === c || x.b === c); },
+  },
+  template: `
+  <div>
       <div class="panel gap">
         <div class="eyebrow">This semester</div><h3>Courses</h3>
         <div v-if="!subjects.length" class="empty">No courses found for this semester.</div>
@@ -199,48 +214,6 @@
 
       </div>
 
-      <button class="btn-main alt" @click="openOther">View another user's timetable</button>
-  </div>
-</app-layout>
-</div>
-
-<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-<script src="app.js"></script>
-<script src="common.js"></script>
-<script>
-if ((getUser() || {}).role === 'admin') location.href = 'home.html';
-const today = new Date().getDay() + 1;
-startPage({
-  mixins: [semesterData],
-  data() {
-    return { mode: 'daily', weekOffset: 0, selectedDay: today >= 2 && today <= 6 ? today : 2,
-             days: [2,3,4,5,6].map(no => ({ no, name: DAYS[no] })) };
-  },
-  computed: {
-      dailyClasses() { return this.schedule.filter(c => c.hari === this.selectedDay); },
-      clashes() {
-        const out = [], list = this.schedule;
-        list.forEach((a, i) => list.slice(i + 1).forEach(b => { if (a.hari === b.hari && a.start < b.end && b.start < a.end) out.push({ a, b }); }));
-        return out;
-      },
-      weekStart() {
-        const d = new Date();
-        d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + this.weekOffset * 7);
-        d.setHours(0, 0, 0, 0);
-        return d;
-      },
-      weekEnd() { const d = new Date(this.weekStart); d.setDate(d.getDate() + 4); return d; },
-  },
-  methods: {
-    openOther() { location.href = 'other-user.html'; },
-      dayName(no) { return DAYS[no] || ''; },
-      formatDate(d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); },
-      dateForDay(no) { const d = new Date(this.weekStart); d.setDate(d.getDate() + no - 2); return d; },
-      formatDayDate(no) { return this.dateForDay(no).getDate(); },
-      classesForDay(no) { return this.schedule.filter(c => c.hari === no); },
-      isClash(c) { return this.clashes.some(x => x.a === c || x.b === c); },
-  }
-});
-</script>
-</body>
-</html>
+      <button class="btn-main alt" @click="$emit('go', 'other-user')">View another user's timetable</button>
+  </div>`
+};

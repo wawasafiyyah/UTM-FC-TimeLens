@@ -1,8 +1,5 @@
-// Shared by every page: menu, header, bottom nav and TTMS data. Load after Vue and app.js.
-if (!(getUser() || {}).session_id) location.href = 'login.html';
-
-// ADD / EDIT MENU ITEMS HERE: id is also the file name (slots -> slots.html)
-function menuFor(role) {
+// ADD / EDIT MENU ITEMS HERE: id must match a component name in home.html
+export function menuFor(role) {
   const t = (id, label, icon) => ({ id, label, icon });
   const home = t('home', 'Home', 'fa-home'), tt = t('timetable', 'Timetable', 'fa-calendar'), me = t('profile', 'Profile', 'fa-user');
   if (role === 'admin') return [home, t('rooms', 'Rooms', 'fa-building'), t('timeslot', 'Time Slot', 'fa-clock-o'), t('workload', 'Workload', 'fa-bar-chart'), me];
@@ -10,66 +7,8 @@ function menuFor(role) {
   return [home, tt, t('slots', 'Free Slots', 'fa-clock-o'), t('analytics', 'Analytics', 'fa-bar-chart'), me];
 }
 
-const AppLayout = {
-  props: ['active'],
-  data() { return { user: getUser() || {}, sidebar: false }; },
-  computed: {
-    tabs() { return menuFor(this.user.role); },
-    roleLabel() { return { student: 'STUDENT', lecturer: 'LECTURER', admin: 'ADMINISTRATOR' }[this.user.role] || ''; },
-    initials() { return String(this.user.full_name || '').replace(/^(DR\.?|PROF\.?|ENCIK|PUAN)\s+/i, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2); }
-  },
-  methods: { logout() { clearSession(); location.href = 'login.html'; } },
-  template: `
-  <nav class="sb" :class="{open: sidebar}">
-    <div class="sb-head">
-      <span class="sb-x" @click="sidebar=false">&times;</span>
-      <div class="eyebrow" style="color:#f0cfd9">{{ roleLabel }}</div>
-      <div class="sb-name">{{ user.full_name }}</div>
-    </div>
-    <a v-for="t in tabs" :key="t.id" :href="t.id + '.html'" :class="{on: active==t.id}">{{ t.label }}</a>
-    <a @click="logout()">Logout</a>
-  </nav>
-  <div class="sb-backdrop" v-if="sidebar" @click="sidebar=false"></div>
-  <div class="shell">
-    <header class="hdr">
-      <button class="burger" @click="sidebar=true" aria-label="Menu">&#9776;</button>
-      <div class="brand">UTM FC<small>{{ roleLabel }}</small></div>
-      <div class="uname">{{ user.full_name }}</div>
-      <div class="avatar">{{ initials }}</div>
-    </header>
-    <slot></slot>
-    <footer class="ft">&copy; Faculty of Computing, UTM</footer>
-  </div>
-  <nav class="bn">
-    <a v-for="t in tabs" :key="t.id" :href="t.id + '.html'" :class="{on: active==t.id}"><i class="fa" :class="t.icon"></i>{{ t.label }}</a>
-  </nav>`
-};
-
-// Session first, then semester
-const SemPicker = {
-  props: ['sems', 'idx'],
-  emits: ['pick'],
-  computed: {
-    sesi() { return (this.sems[this.idx] || {}).sesi; },
-    sessions() { return [...new Set(this.sems.map(s => s.sesi))]; },
-    options() {
-      return this.sems.map((s, i) => ({ i, sesi: s.sesi, semester: s.semester }))
-        .filter(o => o.sesi === this.sesi).sort((a, b) => a.semester - b.semester);
-    }
-  },
-  template: `
-  <div class="pick">
-    <select :value="sesi" @change="$emit('pick', sems.findIndex(s => s.sesi === $event.target.value))" aria-label="Session">
-      <option v-for="x in sessions" :key="x" :value="x">{{ x }}</option>
-    </select>
-    <select :value="idx" @change="$emit('pick', Number($event.target.value))" aria-label="Semester">
-      <option v-for="o in options" :key="o.i" :value="o.i">Semester {{ o.semester }}</option>
-    </select>
-  </div>`
-};
-
 // Semester list + the user's subjects and timetable. Use in a page with: mixins: [semesterData]
-const semesterData = {
+export const semesterData = {
   data() {
     return { user: getUser() || {}, loading: true, error: '', sems: [], curIdx: 0, currentKey: '',
              allRows: [], subjects: [], schedule: [], DAYS };
@@ -129,17 +68,8 @@ const semesterData = {
         }
       } catch (e) { this.error = e.message; }
       this.loading = false;
-      if (this.afterLoad) this.$nextTick(this.afterLoad);
     }
   },
   mounted() { this.load(); }
 };
 
-// Creates the Vue app with the shared components registered
-function startPage(options) {
-  const app = Vue.createApp(options);
-  app.component('app-layout', AppLayout);
-  app.component('sem-picker', SemPicker);
-  app.mount('#app');
-  return app;
-}
