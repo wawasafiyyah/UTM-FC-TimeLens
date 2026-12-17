@@ -2,62 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>FC TimeLens</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FC TimeLens - Home</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
-<body id="myApp" v-cloak>
-
-<nav class="sb" :class="{open: sidebar}">
-  <div class="sb-head">
-    <span class="sb-x" @click="sidebar=false">&times;</span>
-    <div class="eyebrow" style="color:#f0cfd9">{{ roleLabel }}</div>
-    <div class="sb-name">{{ user.full_name }}</div>
-  </div>
-  <a v-for="t in tabs" :key="t.id" :class="{on: activeTab==t.id}" @click="go(t.id)">{{ t.label }}</a>
-  <a @click="logout()">Logout</a>
-</nav>
-<div class="sb-backdrop" v-if="sidebar" @click="sidebar=false"></div>
-<div class="shell">
-
-<header class="hdr">
-  <button class="burger" @click="sidebar=true" aria-label="Menu">
-    &#9776;
-  </button>
-
-  <div class="brand">
-    UTM FC
-    <small>{{ roleLabel }}</small>
-  </div>
-
-  <div class="uname">{{ user.full_name }}</div>
-  <div class="avatar">{{ initials }}</div>
-</header>
-
-<div v-if="loading" class="loading">Loading your data...</div>
-<div v-else-if="error" class="errbox"><b>Could not load data.</b><br>{{ error }}<br><br>
-  <button class="btn-main" @click="load()">Retry</button></div>
-
-<main v-else>
+<body>
+<div id="app" v-cloak>
+<app-layout active="home">
   <div class="hero"><div class="hero-in">
-    <div class="eyebrow">{{ today }}</div>
-    <h2 v-if="view=='home'">{{ greeting }}, {{ firstName }}.</h2>
-    <h2 v-else>{{ pageTitle }}</h2>
+    <h2>{{ greeting }}, {{ firstName }}.</h2>
     <p>{{ cur.sesi }} / Semester {{ cur.semester }}<span v-if="isCurrent"> &middot; current</span></p>
-    <div class="pick" v-if="view=='home' || view=='timetable'">
-      <select :value="cur.sesi" @change="pickSesi($event.target.value)" aria-label="Session">
-        <option v-for="x in sessions" :key="x" :value="x">{{ x }}</option>
-      </select>
-      <select v-model.number="curIdx" @change="load()" aria-label="Semester">
-        <option v-for="o in semOptions" :key="o.i" :value="o.i">Semester {{ o.semester }}</option>
-      </select>
-    </div>
+    <sem-picker :sems="sems" :idx="curIdx" @pick="pick"></sem-picker>
   </div></div>
-
-  <div class="body">
-    <!-- HOME -->
-    <template v-if="view=='home'">
+  <div v-if="loading" class="loading">Loading your data...</div>
+  <div v-else-if="error" class="errbox"><b>Could not load data.</b><br>{{ error }}<br><br>
+    <button class="btn-main" @click="load()">Retry</button></div>
+  <div v-else class="body">
       <div class="grid" v-if="user.role!='admin'">
         <div class="tile"><div class="eyebrow">Courses</div><div class="num">{{ courseCount }}</div><small>This semester</small></div>
         <div class="tile"><div class="eyebrow">Credit hours</div><div class="num">{{ creditHours }}</div><small>This semester</small></div>
@@ -84,251 +45,23 @@
         <div class="chart" ref="chart"></div>
       </div>
       </div>
-    </template>
-
-    <!-- ANOTHER USER'S TIMETABLE (placeholder) -->
-    <div class="panel empty gap" v-if="view=='otherUser'">
-      Coming soon.
-      <button class="btn-main" @click="go('timetable')">Back</button>
-    </div>
-
-    <!-- PAGES DONE BY OTHER MEMBERS -->
-    <div class="panel empty gap" v-if="placeholders.includes(view)">{{ pageTitle }} - coming soon.</div>
-
-    <profile v-if="view=='profile'" :user-session="user" @logout="logout"></profile>
-
-    <!-- TIMETABLE + COURSES -->
-    <template v-if="view=='timetable'">
-      <div class="panel gap">
-        <div class="eyebrow">This semester</div><h3>Courses</h3>
-        <div v-if="!subjects.length" class="empty">No courses found for this semester.</div>
-        <div class="cls" v-for="s in subjects">
-          <b>{{ s.kod_subjek }}<span v-if="s.seksyen"> &middot; SEC {{ s.seksyen }}</span></b>{{ s.nama_subjek }}
-        </div>
-      </div>
-
-      <!-- DAILY / WEEKLY CONTROLS -->
-      <div class="tm-controls">
-
-        <div class="tm-toggle">
-
-          <button
-            :class="{active: mode === 'daily'}"
-            @click="mode='daily'">
-            Daily
-          </button>
-
-          <button
-            :class="{active: mode === 'weekly'}"
-            @click="mode='weekly'">
-            Weekly
-          </button>
-
-        </div>
-
-        <div class="tm-nav">
-
-          <button @click="weekOffset--">&lsaquo;</button>
-
-          <div class="tm-week">
-            {{ formatDate(weekStart) }} – {{ formatDate(weekEnd) }}
-          </div>
-
-          <button @click="weekOffset++">&rsaquo;</button>
-
-        </div>
-
-      </div>
-
-      <!-- LECTURER READ ONLY NOTICE -->
-      <div class="tm-notice" v-if="user.role === 'lecturer'">
-
-        <b>◉ Read-only timetable access</b>
-
-        You can view your daily and weekly teaching schedule.
-        Creating, editing and deleting timetable records are
-        not available for lecturer accounts.
-
-      </div>
-
-      <!-- DAY SELECTOR -->
-      <div class="tm-days" v-if="mode === 'daily'">
-
-        <button
-          class="tm-day"
-          v-for="d in days"
-          :key="d.no"
-          :class="{active: selectedDay === d.no}"
-          @click="selectedDay=d.no">
-
-          <small>{{ d.name.slice(0,3).toUpperCase() }}</small>
-          <strong>{{ formatDayDate(d.no) }}</strong>
-
-        </button>
-
-      </div>
-
-      <!-- DAILY VIEW -->
-      <div v-if="mode === 'daily'" class="tm-panel">
-
-        <h3>{{ dayName(selectedDay) }}</h3>
-
-        <div class="tm-subtitle">
-          {{ dailyClasses.length }} scheduled classes
-        </div>
-
-        <div v-if="!dailyClasses.length" class="tm-empty">
-          No classes scheduled for this day.
-        </div>
-
-        <div
-          class="tm-class"
-          v-for="(c,i) in dailyClasses"
-          :key="i"
-          :class="{clash: isClash(c)}">
-
-          <div>
-            <span class="tm-course">{{ c.kod }}</span>
-            <span class="tm-section">SEC {{ c.seksyen }}</span>
-            <span v-if="isClash(c)"> ⚠️</span>
-          </div>
-
-          <h4>{{ nameOf(c.kod) || c.kod }}</h4>
-
-          <div class="tm-info">
-            <span>◷ {{ c.time }}</span>
-            <span>⌖ {{ c.room || 'Room not specified' }}</span>
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- WEEKLY VIEW -->
-      <div v-if="mode === 'weekly'" class="tm-weekly">
-
-        <div
-          class="tm-weekday"
-          v-for="d in days"
-          :key="d.no">
-
-          <h3>{{ d.name }}</h3>
-
-          <div class="tm-date">
-            {{ formatDate(dateForDay(d.no)) }}
-          </div>
-
-          <div
-            v-if="classesForDay(d.no).length === 0"
-            class="tm-subtitle">
-            No classes
-          </div>
-
-          <div
-            class="tm-class"
-            v-for="(c,i) in classesForDay(d.no)"
-            :key="i"
-            :class="{clash: isClash(c)}">
-
-            <div>
-              <span class="tm-course">{{ c.kod }}</span>
-              <span class="tm-section">SEC {{ c.seksyen }}</span>
-            </div>
-
-            <h4>{{ nameOf(c.kod) || c.kod }}</h4>
-
-            <div class="tm-info">
-              <div>◷ {{ c.time }}</div>
-              <div>⌖ {{ c.room || 'Room not specified' }}</div>
-            </div>
-
-            <small v-if="isClash(c)" style="color:#b32635">
-              ⚠ Clash detected
-            </small>
-
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- CLASH DETECTION -->
-      <div class="tm-clash">
-
-        <h3>⚠ CLASH DETECTION</h3>
-
-        <div v-if="!clashes.length">
-          <p>No timetable clashes detected.</p>
-          <small>Your scheduled classes do not overlap.</small>
-        </div>
-
-        <div v-else>
-          <p v-for="(cl,i) in clashes" :key="i">
-
-            <b>{{ dayName(cl.a.hari) }}:</b>
-            {{ cl.a.kod }} and {{ cl.b.kod }}
-
-            <br>
-
-            <small>
-              {{ cl.a.time }} / {{ cl.b.time }}
-            </small>
-
-          </p>
-        </div>
-
-      </div>
-
-      <button class="btn-main alt" @click="go('otherUser')">View another user's timetable</button>
-    </template>
   </div>
-</main>
-<footer class="ft">&copy; Faculty of Computing, UTM</footer>
+</app-layout>
 </div>
-
-<nav class="bn">
-  <a v-for="t in tabs" :key="t.id" :class="{on: activeTab==t.id}" @click="go(t.id)"><i class="fa" :class="t.icon"></i>{{ t.label }}</a>
-</nav>
 
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 <script src="app.js"></script>
-<script type="module">
-  import Profile from './profile.js';
-  const vueApp = Vue.createApp({
-    data() {
-      return { user: getUser() || {}, sidebar: false, mode: 'daily', weekOffset: 0,
-               selectedDay: [2,3,4,5,6].includes(new Date().getDay() + 1) ? new Date().getDay() + 1 : 2,
-               days: [2,3,4,5,6].map(no => ({ no, name: DAYS[no] })),
-               view: new URLSearchParams(location.search).get('view') || 'home', now: new Date(), loading: true, error: '',
-               sems: [], curIdx: 0, currentKey: '', allRows: [], subjects: [], schedule: [], DAYS };
-    },
-    computed: {
-      tabs() {
-        const home = { id: 'home', label: 'Home', icon: 'fa-home' },
-              tt = { id: 'timetable', label: 'Timetable', icon: 'fa-calendar' },
-              profile = { id: 'profile', label: 'Profile', icon: 'fa-user' };
-        if (this.user.role === 'admin') return [home,
-          { id: 'rooms', label: 'Rooms', icon: 'fa-building' },
-          { id: 'timeslot', label: 'Time Slot', icon: 'fa-clock-o' },
-          { id: 'workload', label: 'Workload', icon: 'fa-bar-chart' }, profile];
-        if (this.user.role === 'lecturer') return [home, tt,
-          { id: 'workload', label: 'Workload', icon: 'fa-bar-chart' }, profile];
-        return [home, tt,
-          { id: 'slots', label: 'Free Slots', icon: 'fa-clock-o' },
-          { id: 'analytics', label: 'Analytics', icon: 'fa-bar-chart' }, profile];
-      },
-      activeTab() { return this.view === 'otherUser' ? 'timetable' : this.view; },
-      placeholders() { return ['slots', 'analytics', 'workload', 'rooms', 'timeslot']; },
-      pageTitle() {
-        return { timetable: 'Timetable', otherUser: "Another User's Timetable", slots: 'Free Slot Finder',
-                 analytics: 'Student Analytics', workload: 'Lecturer Workload', rooms: 'Room Utilisation',
-                 timeslot: 'Time Slot Utilisation', profile: 'My Profile' }[this.view] || '';
-      },
-      sessions() { return [...new Set(this.sems.map(s => s.sesi))]; },
-      semOptions() {
-        return this.sems.map((s, i) => ({ i, sesi: s.sesi, semester: s.semester }))
-          .filter(o => o.sesi === this.cur.sesi).sort((a, b) => a.semester - b.semester);
-      },
+<script src="common.js"></script>
+<script>
+startPage({
+  mixins: [semesterData],
+  data() { return { now: new Date() }; },
+  computed: {
+    firstName() { const w = String(this.user.full_name || '').replace(/^(DR\.?|PROF\.?|ENCIK|PUAN)\s+/i, '').split(/\s+/); const skip = /^(MD|MOHD|MOHAMMAD|MUHAMMAD|MUHD|NUR|NURUL|SITI)\.?$/i; return (w.length > 1 && skip.test(w[0]) ? w[1] : w[0]); },
+    greeting() { const h = this.now.getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; },
+    todayNo() { return this.now.getDay() + 1; },   // 1 = Sunday
+    courseCount() { return new Set(this.subjects.map(s => s.kod_subjek)).size; },
+    todayClasses() { return this.schedule.filter(c => c.hari === this.todayNo); },
       // UTM course codes end with the credit value, e.g. SECJ1013 = 3 credits
       creditHours() {
         const m = {};
@@ -380,72 +113,13 @@
         const g = {}; this.schedule.forEach(c => (g[c.hari] = g[c.hari] || { hari: c.hari, day: c.day, items: [] }).items.push(c));
         return Object.values(g);
       }
-    },
-    methods: {
-      dayName(no) { return DAYS[no] || ''; },
-      formatDate(d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); },
-      dateForDay(no) { const d = new Date(this.weekStart); d.setDate(d.getDate() + no - 2); return d; },
-      formatDayDate(no) { return this.dateForDay(no).getDate(); },
-      classesForDay(no) { return this.schedule.filter(c => c.hari === no); },
-      isClash(c) { return this.clashes.some(x => x.a === c || x.b === c); },
-      pickSesi(sesi) {
-        this.curIdx = this.sems.findIndex(s => s.sesi === sesi);   // list is newest first
-        this.load();
-      },
-      go(v) { this.view = v; this.sidebar = false; this.$nextTick(this.drawChart); },
-      logout() { clearSession(); location.href = 'login.html'; },
-      nameOf(kod) { const s = this.subjects.find(x => x.kod_subjek === kod); return s ? s.nama_subjek : ''; },
-      sum(k) { return this.subjects.reduce((a, s) => a + (Number(s[k]) || 0), 0); },
-      inSem(r) { return (!r.sesi || r.sesi == this.cur.sesi) && (!r.semester || r.semester == this.cur.semester); },
-      // Demo lecturer login (e.g. 12085) is not the staff number TTMS uses, so look it up by exact name
-      async staffNo(list) {
-        const name = String(this.user.full_name || '').trim().toUpperCase();
-        try {
-          const a = await (await fetch('/ttms/auth-admin.php?session_id=' + this.user.session_id)).json();
-          for (const s of list.slice(0, 12)) {   // newest first
-            const all = await ttms({ entity: 'pensyarah', sesi: s.sesi, semester: s.semester, session_id: a[0].session_id }, false);
-            const me = all.find(x => String(x.nama).trim().toUpperCase() === name);
-            if (me) return me.no_pekerja;
-          }
-        } catch (e) { console.warn('Staff number lookup failed:', e.message); }
-        return this.user.login_name;
-      },
-      async load() {
-        this.loading = true; this.error = '';
-        try {
-          if (!this.sems.length) {
-            // entity=sesisemester -> newest first, so [0] is the CURRENT session-semester
-            const list = await ttms({ entity: 'sesisemester' });
-            if (!list.length) throw new Error('No session-semester data returned by TSMS.');
-            this.currentKey = list[0].sesi + '|' + list[0].semester;
-            if (this.user.role === 'admin') this.sems = list;
-            else {
-              // one call returns the user's subjects for ALL semesters -> only list semesters that have data
-              this.allRows = await ttms(this.user.role === 'student'
-                ? { entity: 'pelajar_subjek', no_matrik: this.user.login_name }
-                : { entity: 'pensyarah_subjek', no_pekerja: await this.staffNo(list) });
-              const have = new Set(this.allRows.map(r => r.sesi + '|' + r.semester));
-              this.sems = list.filter(s => have.has(s.sesi + '|' + s.semester));
-              if (!this.sems.length && this.allRows.length) this.sems = list;   // fields unknown: fall back to all
-              if (!this.sems.length) throw new Error('No registered/assigned subjects were found for this account in any semester.');
-            }
-          }
-          const u = this.user, p = { sesi: this.cur.sesi, semester: this.cur.semester };
-          if (u.role === 'admin') this.subjects = await ttms({ entity: 'subjek', ...p });
-          else this.subjects = this.allRows.filter(this.inSem);
-          if (u.role !== 'admin') {
-            const secs = this.sections;
-            const res = await Promise.all(secs.map(s =>
-              ttms({ entity: 'jadual_subjek', ...p, kod_subjek: s.kod_subjek, seksyen: s.seksyen }).catch(() => [])));
-            this.schedule = buildSchedule(res.flat());
-          } else this.schedule = [];
-        } catch (e) { this.error = e.message; }
-        this.loading = false;
-        this.$nextTick(this.drawChart);
-      },
+  },
+  methods: {
+    sum(k) { return this.subjects.reduce((a, s) => a + (Number(s[k]) || 0), 0); },
+    afterLoad() { this.drawChart(); },
       drawChart() {
         const el = this.$refs.chart;
-        if (this.view !== 'home' || !el) return;
+        if (!el) return;
         if (this.user.role === 'admin') {
           const top = [...this.subjects].sort((a, b) => Number(b.bil_pelajar) - Number(a.bil_pelajar)).slice(0, 10);
           drawColumnChart(el, ['Subject', 'Students'], top.map(s => [s.kod_subjek, Number(s.bil_pelajar) || 0]));
@@ -454,16 +128,12 @@
           drawColumnChart(el, ['Day', 'Hours'], [2, 3, 4, 5, 6].map(d => [DAYS[d].slice(0, 3), hrs[d] || 0]));
         }
       }
-    },
-    mounted() {
-      if (!this.user || !this.user.session_id) { location.href = 'login.html'; return; }   // not logged in / session lost
-      this.load();
-      setInterval(() => this.now = new Date(), 30000);
-      window.addEventListener('resize', () => { clearTimeout(this._rt); this._rt = setTimeout(this.drawChart, 200); });   // redraw chart to the new width
-    }
-  });
-  vueApp.component('profile', Profile);
-  vueApp.mount('#myApp');
+  },
+  mounted() {
+    setInterval(() => this.now = new Date(), 30000);
+    window.addEventListener('resize', () => { clearTimeout(this._rt); this._rt = setTimeout(this.drawChart, 200); });
+  }
+});
 </script>
 </body>
 </html>
