@@ -119,7 +119,7 @@
       // the address (#timetable) decides the screen, so Back and Refresh work
       route() {
         const v = location.hash.slice(1);
-        const allowed = this.tabs.some(t => t.id === v) || (v === 'other-user' && this.user.role !== 'admin');
+        const allowed = this.tabs.some(t => t.id === v) || v === 'other-user';
         this.view = allowed ? v : 'home';
       },
       logout() { clearSession(); location.replace('login.html'); }
