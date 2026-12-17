@@ -82,5 +82,6 @@ export default {
         <div class="chart" ref="chart"></div>
       </div>
       </div>
+      <button class="btn-main" v-if="user.role=='admin'" @click="$emit('go', 'other-user')">View another user's timetable</button>
   </div>`
 };
