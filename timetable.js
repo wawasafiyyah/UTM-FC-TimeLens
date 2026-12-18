@@ -1,5 +1,5 @@
 
-// Course list, daily / weekly timetable and clash detection
+// Course list, daily / weekly timetable and clash detection 
 export default {
   inheritAttrs: false,
   props: ['user', 'subjects', 'schedule'],
