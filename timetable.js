@@ -198,19 +198,6 @@ export default {
 
     </div>
 
-
-    <!-- LECTURER READ ONLY NOTICE -->
-    <div class="tm-notice" v-if="user.role === 'lecturer'">
-
-      <b>◉ Read-only timetable access</b>
-
-      You can view your daily and weekly teaching schedule.
-      Creating, editing and deleting timetable records are
-      not available for lecturer accounts.
-
-    </div>
-
-
     <!-- DAY SELECTOR -->
     <div class="tm-days" v-if="mode === 'daily'">
 
