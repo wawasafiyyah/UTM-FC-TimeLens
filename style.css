@@ -480,3 +480,223 @@ footer.ft{text-align:center;font-size:11px;color:var(--muted);padding:12px}
 .pf-head{text-align:center;margin-top:16px}
 .pf-head .avatar{width:72px;height:72px;font-size:30px;margin:0 auto 10px}
 .pf-role{display:inline-block;background:var(--m-l);color:var(--m);padding:4px 14px;border-radius:20px;font-size:12px;text-transform:capitalize}
+
+
+/* =========================================
+   IMPROVED TIMETABLE CLASH LABELS & ICONS
+========================================= */
+
+/* Class card heading */
+.tm-class-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Highlight classes with clashes */
+.tm-class.clash {
+  background: #fff0f0 !important;
+  border: 1px solid #e6a5a5 !important;
+  border-left: 5px solid #c62828 !important;
+}
+
+/* Clash warning label */
+.tm-clash-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #c62828;
+  color: white;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.tm-clash-label i {
+  font-size: 11px;
+}
+
+/* Details of overlapping classes */
+.tm-class-warning {
+  margin-top: 12px;
+  padding: 9px 11px;
+  background: #ffe1e1;
+  color: #a51f2b;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.tm-class-warning i {
+  margin-right: 5px;
+}
+
+/* Clash summary heading */
+.tm-clash {
+  background: #fff7f5;
+  border: 1px solid #efcaca;
+  border-radius: 15px;
+  padding: 17px;
+  margin-top: 18px;
+}
+
+.tm-clash-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.tm-clash-heading h3 {
+  color: #b32635;
+  font-size: 15px;
+  margin: 0;
+}
+
+.tm-clash-heading h3 i {
+  margin-right: 6px;
+}
+
+.tm-clash-count {
+  background: #c62828;
+  color: white;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* No clash success message */
+.tm-no-clash {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #e9f6ed;
+  border: 1px solid #b8dfc2;
+  border-radius: 11px;
+  padding: 14px;
+}
+
+.tm-success-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #25834a;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.tm-no-clash b {
+  color: #216c3c;
+  font-size: 13px;
+}
+
+.tm-no-clash p {
+  color: #52745d;
+  font-size: 11px;
+  margin: 4px 0 0;
+}
+
+/* Clash description */
+.tm-clash-description {
+  color: #805050;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 13px;
+}
+
+/* Individual conflict card */
+.tm-clash-item {
+  background: white;
+  border: 1px solid #edcaca;
+  border-left: 4px solid #c62828;
+  border-radius: 10px;
+  padding: 13px;
+  margin-top: 10px;
+}
+
+.tm-clash-item-title {
+  color: #b32635;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.tm-clash-item-title i {
+  margin-right: 5px;
+}
+
+.tm-clash-item > b {
+  display: block;
+  font-size: 12px;
+  color: #49333b;
+  margin-bottom: 10px;
+}
+
+/* Two conflicting subjects */
+.tm-conflict-courses {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tm-conflict-courses > div {
+  flex: 1;
+  min-width: 0;
+  background: #fff3f3;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.tm-conflict-courses > div b {
+  display: block;
+  color: #a51f2b;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.tm-conflict-courses small {
+  display: block;
+  color: #766e79;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.tm-vs {
+  color: #b32635;
+  font-weight: 800;
+  font-size: 10px;
+}
+
+/* Mobile layout */
+@media (max-width: 480px) {
+
+  .tm-class-top {
+    align-items: flex-start;
+  }
+
+  .tm-clash-label {
+    font-size: 8px;
+  }
+
+  .tm-conflict-courses {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tm-vs {
+    text-align: center;
+  }
+
+}
