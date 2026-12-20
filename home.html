@@ -45,7 +45,7 @@
     <h2 v-if="view=='home'">{{ greeting }}, {{ firstName }}.</h2>
     <h2 v-else>{{ pageTitle }}</h2>
     <p>{{ cur.sesi }} / Semester {{ cur.semester }}<span v-if="isCurrent"> &middot; current</span></p>
-    <div class="pick" v-if="view=='home' || view=='timetable'">
+    <div class="pick" v-if="view=='home' || view=='timetable' || view=='workload'">
       <select :value="cur.sesi" @change="pickSesi($event.target.value)" aria-label="Session">
         <option v-for="x in sessions" :key="x" :value="x">{{ x }}</option>
       </select>
