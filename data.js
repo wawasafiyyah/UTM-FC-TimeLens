@@ -3,22 +3,8 @@ export function menuFor(role) {
   const t = (id, label, icon) => ({ id, label, icon });
   const home = t('home', 'Home', 'fa-home'), tt = t('timetable', 'Timetable', 'fa-calendar'), me = t('profile', 'Profile', 'fa-user');
   if (role === 'admin') return [home, t('rooms', 'Rooms', 'fa-building'), t('timeslot', 'Time Slot', 'fa-clock-o'), t('workload', 'Workload', 'fa-bar-chart'), me];
- if (role === 'lecturer') return [
-  home,
-  tt,
-  t('rooms', 'Rooms', 'fa-building'),
-  t('workload', 'Workload', 'fa-bar-chart'),
-  me
-];
-
-return [
-  home,
-  tt,
-  t('rooms', 'Rooms', 'fa-building'),
-  t('slots', 'Free Slots', 'fa-clock-o'),
-  t('analytics', 'Analytics', 'fa-bar-chart'),
-  me
-];
+  if (role === 'lecturer') return [home, tt, t('workload', 'Workload', 'fa-bar-chart'), me];
+  return [home, tt, t('slots', 'Free Slots', 'fa-clock-o'), t('analytics', 'Analytics', 'fa-bar-chart'), me];
 }
 
 // Semester list + the user's subjects and timetable. Use in a page with: mixins: [semesterData]
@@ -87,12 +73,3 @@ export const semesterData = {
   mounted() { this.load(); }
 };
 
-
-
-/*export function menuFor(role) {
-  const t = (id, label, icon) => ({ id, label, icon });
-  const home = t('home', 'Home', 'fa-home'), tt = t('timetable', 'Timetable', 'fa-calendar'), me = t('profile', 'Profile', 'fa-user');
-  if (role === 'admin') return [home, t('rooms', 'Rooms', 'fa-building'), t('timeslot', 'Time Slot', 'fa-clock-o'), t('workload', 'Workload', 'fa-bar-chart'), me];
-  if (role === 'lecturer') return [home, tt, t('workload', 'Workload', 'fa-bar-chart'), me];
-  return [home, tt, t('slots', 'Free Slots', 'fa-clock-o'), t('analytics', 'Analytics', 'fa-bar-chart'), me];
-}*/ 
